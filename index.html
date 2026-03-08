@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Center | Gaming Mode</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        /* Tampilan persis kayak screenshot - Card Game Center */
+        .game-center-card {
+            width: 380px;
+            background: #1a1f2e;
+            border-radius: 30px;
+            padding: 24px;
+            color: white;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+            border: 1px solid #333a4d;
+        }
+        
+        /* Header - Game Center */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .battery {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #2a3142;
+            padding: 6px 12px;
+            border-radius: 30px;
+        }
+        
+        .battery-icon {
+            width: 24px;
+            height: 12px;
+            background: #4caf50;
+            border-radius: 3px;
+            position: relative;
+        }
+        
+        .battery-icon::after {
+            content: "";
+            position: absolute;
+            right: -4px;
+            top: 2px;
+            width: 3px;
+            height: 6px;
+            background: #4caf50;
+            border-radius: 1px;
+        }
+        
+        .battery-text {
+            color: #8f9bb3;
+            font-size: 14px;
+        }
+        
+        /* Stats Grid - 3 kolom */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: #242b3d;
+            border-radius: 20px;
+            padding: 16px 8px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            color: #8f9bb3;
+            font-size: 12px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+        
+        .stat-value {
+            font-size: 22px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .stat-unit {
+            color: #5f6b84;
+            font-size: 12px;
+            margin-left: 2px;
+        }
+        
+        /* Memory Used (kayak di screenshot) */
+        .memory-section {
+            margin-bottom: 24px;
+        }
+        
+        .memory-label {
+            color: #8f9bb3;
+            font-size: 14px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        
+        .memory-bar {
+            height: 6px;
+            background: #2a3142;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+        
+        .memory-fill {
+            height: 100%;
+            width: 65%;
+            background: linear-gradient(90deg, #ff9800, #ff5722);
+            border-radius: 6px;
+        }
+        
+        .memory-stats {
+            display: flex;
+            justify-content: space-between;
+            color: #8f9bb3;
+            font-size: 13px;
+        }
+        
+        .memory-used {
+            color: #ff9800;
+        }
+        
+        /* Fan Speed Control - 3 pilihan kayak di screenshot */
+        .fan-section {
+            margin-bottom: 24px;
+        }
+        
+        .fan-label {
+            color: #8f9bb3;
+            font-size: 14px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+        
+        .fan-options {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .fan-option {
+            flex: 1;
+            background: #242b3d;
+            border-radius: 30px;
+            padding: 12px 0;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: #8f9bb3;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .fan-option.active {
+            background: linear-gradient(135deg, #ff9800, #ff5722);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255,87,34,0.3);
+        }
+        
+        /* X Mode Button - PERSIS KAYAK SCREENSHOT */
+        .xmode-section {
+            margin-bottom: 24px;
+        }
+        
+        .xmode-btn {
+            width: 100%;
+            background: #242b3d;
+            border: none;
+            border-radius: 30px;
+            padding: 16px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .xmode-btn.active {
+            background: linear-gradient(135deg, #ff9800, #ff5722);
+            box-shadow: 0 4px 15px rgba(255,87,34,0.4);
+        }
+        
+        .xmode-text {
+            color: #8f9bb3;
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .xmode-btn.active .xmode-text {
+            color: white;
+        }
+        
+        .xmode-icon {
+            color: #ff9800;
+            font-size: 18px;
+        }
+        
+        .xmode-btn.active .xmode-icon {
+            color: white;
+        }
+        
+        /* Copyright notice - kayak di screenshot */
+        .copyright {
+            color: #5f6b84;
+            font-size: 11px;
+            text-align: center;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #2a3142;
+        }
+        
+        /* Share & Save buttons - kayak di screenshot */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            background: #242b3d;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 0;
+            color: #8f9bb3;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover {
+            background: #2f384d;
+            color: white;
+        }
+        
+        /* Animasi buat real-time update */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .updating {
+            animation: pulse 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-center-card">
+        <!-- Header: Game Center + Battery -->
+        <div class="header">
+            <h1>Game Center</h1>
+            <div class="battery">
+                <div class="battery-icon"></div>
+                <span class="battery-text" id="batteryLevel">59%</span>
+            </div>
+        </div>
+        
+        <!-- Stats Grid: CPU, GPU, MEMORY USED (tapi memory dipisah) -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">CPU</div>
+                <div class="stat-value" id="cpuValue">1.26<span class="stat-unit">GHz</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">GPU</div>
+                <div class="stat-value" id="gpuValue">710<span class="stat-unit">MHz</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">MEMORY</div>
+                <div class="stat-value" id="memoryValue">4.2<span class="stat-unit">GB</span></div>
+            </div>
+        </div>
+        
+        <!-- Memory Used (detailed) - kayak di screenshot -->
+        <div class="memory-section">
+            <div class="memory-label">MEMORY USED</div>
+            <div class="memory-bar">
+                <div class="memory-fill" id="memoryBar" style="width: 65%"></div>
+            </div>
+            <div class="memory-stats">
+                <span class="memory-used" id="memoryUsed">4.2 GB</span>
+                <span id="memoryTotal">6.4 GB</span>
+            </div>
+        </div>
+        
+        <!-- Fan Speed - 3 pilihan Low Medium High (PERSIS SCREENSHOT) -->
+        <div class="fan-section">
+            <div class="fan-label">Fan Speed</div>
+            <div class="fan-options">
+                <div class="fan-option" onclick="setFan('low')" id="fanLow">Low</div>
+                <div class="fan-option active" onclick="setFan('medium')" id="fanMedium">Medium</div>
+                <div class="fan-option" onclick="setFan('high')" id="fanHigh">High</div>
+            </div>
+        </div>
+        
+        <!-- X Mode Button - PERSIS BANGET -->
+        <div class="xmode-section">
+            <button class="xmode-btn" id="xmodeBtn" onclick="toggleXMode()">
+                <span class="xmode-icon">⚡</span>
+                <span class="xmode-text">X Mode</span>
+            </button>
+        </div>
+        
+        <!-- Share & Save - kayak di screenshot -->
+        <div class="action-buttons">
+            <button class="action-btn" onclick="shareAction()">
+                <span>📤</span> Bagikan
+            </button>
+            <button class="action-btn" onclick="saveAction()">
+                <span>💾</span> Simpan
+            </button>
+        </div>
+        
+        <!-- Copyright notice - persis kayak screenshot -->
+        <div class="copyright">
+            Gambar mungkin dilindungi hak cipta. Pelajari Lebih Lanjut
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let xModeActive = false;
+        let fanSpeed = 'medium';
+        
+        // Element references
+        const cpuEl = document.getElementById('cpuValue');
+        const gpuEl = document.getElementById('gpuValue');
+        const memoryValueEl = document.getElementById('memoryValue');
+        const memoryUsedEl = document.getElementById('memoryUsed');
+        const memoryTotalEl = document.getElementById('memoryTotal');
+        const memoryBar = document.getElementById('memoryBar');
+        const batteryEl = document.getElementById('batteryLevel');
+        const xmodeBtn = document.getElementById('xmodeBtn');
+        
+        // Fan options
+        const fanLow = document.getElementById('fanLow');
+        const fanMedium = document.getElementById('fanMedium');
+        const fanHigh = document.getElementById('fanHigh');
+        
+        // Data real-time (gimick)
+        function updateStats() {
+            // Random CPU (0.8 - 2.4 GHz)
+            let cpu = (Math.random() * 1.6 + 0.8).toFixed(2);
+            cpuEl.innerHTML = cpu + '<span class="stat-unit">GHz</span>';
+            
+            // Random GPU (400 - 950 MHz)
+            let gpu = Math.floor(Math.random() * 550 + 400);
+            gpuEl.innerHTML = gpu + '<span class="stat-unit">MHz</span>';
+            
+            // Random Memory (2.8 - 5.6 GB used)
+            let totalMem = 6.4;
+            let used = (Math.random() * 2.8 + 2.8).toFixed(1);
+            let percent = (used / totalMem * 100).toFixed(0);
+            
+            memoryValueEl.innerHTML = used + '<span class="stat-unit">GB</span>';
+            memoryUsedEl.innerText = used + ' GB';
+            memoryTotalEl.innerText = totalMem + ' GB';
+            memoryBar.style.width = percent + '%';
+            
+            // Random Battery (40% - 85%)
+            let battery = Math.floor(Math.random() * 45 + 40);
+            batteryEl.innerText = battery + '%';
+            
+            // Animasi highlight
+            cpuEl.classList.add('updating');
+            gpuEl.classList.add('updating');
+            memoryValueEl.classList.add('updating');
+            
+            setTimeout(() => {
+                cpuEl.classList.remove('updating');
+                gpuEl.classList.remove('updating');
+                memoryValueEl.classList.remove('updating');
+            }, 500);
+        }
+        
+        // Set Fan Speed
+        function setFan(level) {
+            fanSpeed = level;
+            
+            // Reset semua
+            fanLow.classList.remove('active');
+            fanMedium.classList.remove('active');
+            fanHigh.classList.remove('active');
+            
+            // Set yang dipilih
+            if (level === 'low') fanLow.classList.add('active');
+            if (level === 'medium') fanMedium.classList.add('active');
+            if (level === 'high') fanHigh.classList.add('active');
+            
+            // Alert sesuai level
+            let messages = {
+                low: "🌀 Fan Speed: Low - Silent mode, performa standar",
+                medium: "🌀 Fan Speed: Medium - Balance antara suara & performa",
+                high: "🌀 Fan Speed: High - Maximum cooling, siap gas!"
+            };
+            
+            showNotification(messages[level]);
+        }
+        
+        // Toggle X Mode
+        function toggleXMode() {
+            xModeActive = !xModeActive;
+            
+            if (xModeActive) {
+                xmodeBtn.classList.add('active');
+                showNotification("⚡ X MODE ACTIVATED ⚡\nCPU: +35% | GPU: +40% | FPS Unlocked");
+                
+                // Update stats dengan nilai lebih tinggi (gimick)
+                cpuEl.innerHTML = '2.8<span class="stat-unit">GHz</span>';
+                gpuEl.innerHTML = '950<span class="stat-unit">MHz</span>';
+            } else {
+                xmodeBtn.classList.remove('active');
+                showNotification("X Mode Deactivated - Kembali ke mode normal");
+                
+                // Reset ke normal
+                updateStats();
+            }
+        }
+        
+        // Share action
+        function shareAction() {
+            showNotification("📤 Membagikan screenshot Game Center... (gimick)");
+        }
+        
+        // Save action
+        function saveAction() {
+            showNotification("💾 Menyimpan ke galeri... (gimick)");
+        }
+        
+        // Show notification (alert biar kayak interaksi)
+        function showNotification(msg) {
+            // Bisa pake alert atau custom toast
+            // Gue pake alert biar simple
+            alert(msg);
+            
+            // Tambah ke console juga
+            console.log("[Game Center] " + msg);
+        }
+        
+        // Update stats tiap 5 detik (biar real-time)
+        setInterval(updateStats, 5000);
+        
+        // Inisialisasi pertama
+        window.onload = function() {
+            console.log("Game Center loaded - Mirip screenshot");
+            
+            // Set default fan medium
+            setFan('medium');
+        };
+    </script>
+</body>
+</html>
